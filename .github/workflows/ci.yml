@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        precision: [float, double]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: >
+          cmake -S . -B build/core -DCMAKE_BUILD_TYPE=Release
+          -DMVZ_PRECISION=${{ matrix.precision }} -DMVZ_ENABLE_PROJECT_IO=OFF
+      - name: Build
+        run: cmake --build build/core --parallel 2
+      - name: Test
+        run: ctest --test-dir build/core --output-on-failure
+
+  studio:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Qt
+        run: sudo apt-get update && sudo apt-get install -y qt6-base-dev
+      - name: Configure
+        run: >
+          cmake -S . -B build/studio -DCMAKE_BUILD_TYPE=Release
+          -DMVZ_BUILD_STUDIO=ON -DMVZ_ENABLE_PETSC=OFF
+      - name: Build
+        run: cmake --build build/studio --parallel 2
+      - name: Test
+        run: ctest --test-dir build/studio --output-on-failure
+
+  petsc:
+    runs-on: ubuntu-24.04
+    env:
+      OMPI_MCA_rmaps_base_oversubscribe: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install complex PETSc and Qt
+        run: sudo apt-get update && sudo apt-get install -y qt6-base-dev libpetsc-complex-dev
+      - name: Configure
+        run: |
+          petsc_pc="$(find /usr/lib/petscdir -name PETSc.pc -print -quit)"
+          if [ -n "$petsc_pc" ]; then
+            export PKG_CONFIG_PATH="$(dirname "$petsc_pc"):${PKG_CONFIG_PATH:-}"
+          fi
+          cmake -S . -B build/petsc -DCMAKE_BUILD_TYPE=Release \
+            -DMVZ_BUILD_STUDIO=ON -DMVZ_ENABLE_PETSC=ON -DMVZ_BUILD_BENCHMARKS=ON
+      - name: Build
+        run: cmake --build build/petsc --parallel 2
+      - name: Test
+        run: ctest --test-dir build/petsc --output-on-failure

@@ -1,0 +1,70 @@
+{
+  "version": 2,
+  "configurePresets": [
+    {
+      "name": "cpu-double",
+      "displayName": "CPU Release, double precision",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/cpu-double",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "MVZ_PRECISION": "double",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "cpu-float",
+      "inherits": "cpu-double",
+      "binaryDir": "${sourceDir}/build/cpu-float",
+      "cacheVariables": {
+        "MVZ_PRECISION": "float"
+      }
+    },
+    {
+      "name": "studio",
+      "inherits": "cpu-double",
+      "binaryDir": "${sourceDir}/build/studio",
+      "cacheVariables": {
+        "MVZ_BUILD_STUDIO": "ON",
+        "MVZ_ENABLE_PETSC": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "cpu-double",
+      "configurePreset": "cpu-double"
+    },
+    {
+      "name": "cpu-float",
+      "configurePreset": "cpu-float"
+    },
+    {
+      "name": "studio",
+      "configurePreset": "studio"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "cpu-double",
+      "configurePreset": "cpu-double",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "cpu-float",
+      "configurePreset": "cpu-float",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "studio",
+      "configurePreset": "studio",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+#pragma once
+#include <complex>
+
+namespace mvz {
+using Real = @MVZ_PRECISION@;
+using Complex = std::complex<Real>;
+inline constexpr const char* version = "@PROJECT_VERSION@";
+inline constexpr const char* precision = "@MVZ_PRECISION@";
+}
